@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Démo : boutique B2C et B2B</title>
+<style>
+*{box-sizing:border-box}body{font-family:"Segoe UI",system-ui,sans-serif;line-height:1.5;margin:0;background:#f5f6f4;color:#18211c}
+main{max-width:760px;margin:0 auto;padding:24px 16px}h1{font-size:24px;margin:0}p{color:#55605a;margin:4px 0 16px}h2{font-size:18px;margin:24px 0 8px}
+.bar{display:flex;flex-wrap:wrap;gap:8px}input,select,button{font:inherit;height:40px;padding:0 12px;border:1px solid #ccd3ce;border-radius:8px;background:#fff}
+#q{flex:1;min-width:180px}button{background:#1d5c43;color:#fff;border:0;cursor:pointer}button:disabled{background:#9aa59f;cursor:default}
+ul{list-style:none;margin:12px 0;padding:0}li{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid #dde2de}
+small{display:block;color:#55605a}#total{font-weight:600;font-size:18px}
+</style></head><body><main>
+<h1>Boutique de démonstration</h1><p>Produits, prix et frais de livraison fictifs.</p>
+<div class="bar"><input id="q" aria-label="Rechercher" placeholder="Rechercher un produit"><select id="mode" aria-label="Type de client"><option value="c">Particulier</option><option value="b">Professionnel</option></select></div>
+<ul id="catalog"></ul>
+<h2>Panier</h2><ul id="cart"></ul>
+<div class="bar"><select id="zone" aria-label="Livraison"><option value="7">Grand Tunis : 7 DT</option><option value="9">Autres régions : 9 DT</option></select></div>
+<p id="total" aria-live="polite"></p>
+</main><script>
+const products=[{name:'Ampoule LED',c:6,b:4.5,stock:3},{name:'Rallonge 5 m',c:18,b:14,stock:10},{name:'Multiprise',c:22,b:17,stock:5}];
+const cart=new Map(),$=id=>document.getElementById(id),money=n=>n.toFixed(3)+' DT';
+function el(tag,text){const e=document.createElement(tag);if(text!==undefined)e.textContent=text;return e}
+function render(){
+  const mode=$('mode').value,q=$('q').value.trim().toLowerCase();
+  $('catalog').replaceChildren(...products.filter(p=>p.name.toLowerCase().includes(q)).map(p=>{
+    const left=p.stock-(cart.get(p)||0),li=el('li'),info=el('div',p.name),btn=el('button','Ajouter');
+    info.append(el('small',money(p[mode])+' · stock : '+left));btn.disabled=left===0;
+    btn.onclick=()=>{cart.set(p,(cart.get(p)||0)+1);render()};li.append(info,btn);return li}));
+  let sum=0;
+  $('cart').replaceChildren(...[...cart].map(([p,n])=>{sum+=p[mode]*n;
+    const li=el('li'),btn=el('button','Retirer');btn.onclick=()=>{n>1?cart.set(p,n-1):cart.delete(p);render()};
+    li.append(el('span',p.name+' × '+n),btn);return li}));
+  $('total').textContent=cart.size?'Total avec livraison : '+money(sum+Number($('zone').value)):'Votre panier est vide';
+}
+$('q').oninput=render;$('mode').onchange=$('zone').onchange=render;render();
+</script></body></html>
